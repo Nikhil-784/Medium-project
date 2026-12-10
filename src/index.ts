@@ -1,25 +1,17 @@
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { userRouter } from './routes/user'
+import { blogRouter } from './routes/blog'
 
-const app = new Hono()
+const app = new Hono<{
+  Bindings: {
+    HYPERDRIVE: Hyperdrive
+    JWT_SECRET: string
+  }
+}>()
 
-app.post('/api/v1/signup', (c) => {
-  return c.text('Hello Hono!')
-})
-
-app.post('/api/v1/signin', (c) => {
-  return c.text('Hello Hono!')
-})
-
-app.post('/api/v1/blog', (c) => {
-  return c.text('Hello Hono!')
-})
-
-app.put('/api/v1/blog', (c) => {
-  return c.text('Hello Hono!')
-})
-
-app.get('/api/v1/blog/:id', (c) => {
-  return c.text('Hello Hono!')
-})
+app.use('/*', cors())
+app.route('/api/v1/user', userRouter)
+app.route('/api/v1/blog', blogRouter)
 
 export default app
