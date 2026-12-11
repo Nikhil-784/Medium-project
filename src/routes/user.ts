@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { sign } from 'hono/jwt'
 import { getPrisma } from '../db'
+import { signinInput, signupInput } from '@nikhil-784/medium-common'
 
 export const userRouter = new Hono<{
   Bindings: {
@@ -10,8 +11,14 @@ export const userRouter = new Hono<{
 }>()
 
 userRouter.post('/signup', async (c) => {
-  const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
-  const body = await c.req.json()
+    const body = await c.req.json()
+    const { success } = signupInput.safeParse(body)
+    if(!success) {
+        c.status(411)
+        return c.json({ message: 'Inputs not correct' })
+    }
+
+    const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
 
   try {
     const user = await prisma.user.create({
@@ -25,15 +32,22 @@ userRouter.post('/signup', async (c) => {
     const jwt = await sign({ id: user.id }, c.env.JWT_SECRET)
     return c.json({ jwt })
   } catch (e) {
-    console.error('SIGNUP ERROR:', e)
     c.status(403)
-    return c.json({ error: 'Error while signing up' })
+    return c.json({ 
+        error: 'Error while signing up',
+    })
   }
 })
 
 userRouter.post('/signin', async (c) => {
-  const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
-  const body = await c.req.json()
+    const body = await c.req.json()
+    const { success } = signinInput.safeParse(body)
+    if (!success) {
+        c.status(411)
+        return c.json({ message: 'Inputs not correct' })
+    }
+
+    const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
 
   try {
     const user = await prisma.user.findUnique({

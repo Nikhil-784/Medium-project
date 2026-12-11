@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { verify } from 'hono/jwt'
+import { createBlogInput, updateBlogInput } from '@nikhil-784/medium-common'
 import { getPrisma } from '../db'
 
 export const blogRouter = new Hono<{
@@ -34,8 +35,14 @@ blogRouter.use('/*', async (c, next) => {
 
 // Create a new blog post
 blogRouter.post('/', async (c) => {
-  const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
-  const body = await c.req.json()
+    const body = await c.req.json()
+    const { success } = createBlogInput.safeParse(body)
+    if (!success) {
+        c.status(411)
+        return c.json({ message: 'Inputs not correct' })
+    }
+
+    const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
   const authorId = c.get('userId')
 
   const blog = await prisma.post.create({
@@ -51,8 +58,14 @@ blogRouter.post('/', async (c) => {
 
 // Update an existing blog post
 blogRouter.put('/', async (c) => {
-  const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
-  const body = await c.req.json()
+    const body = await c.req.json()
+    const { success } = updateBlogInput.safeParse(body)
+    if (!success) {
+        c.status(411)
+        return c.json({ message: 'Inputs not correct' })
+    }
+
+    const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
 
   const blog = await prisma.post.update({
     where: {
@@ -67,7 +80,7 @@ blogRouter.put('/', async (c) => {
   return c.json({ id: blog.id })
 })
 
-// Fetch all blog posts (kept above /:id so "bulk" isn't parsed as an ID)
+// Fetch all blog posts 
 blogRouter.get('/bulk', async (c) => {
   const prisma = getPrisma(c.env.HYPERDRIVE.connectionString)
 
