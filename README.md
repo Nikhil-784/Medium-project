@@ -1,4 +1,4 @@
-# Medium — Full-Stack Blogging Platform
+# Thoughts — Full-Stack Blogging Platform
 
 A full-stack, Medium-inspired publishing platform built as a TypeScript monorepo and deployed end-to-end on **Cloudflare Workers** with **PostgreSQL** connection pooling via **Cloudflare Hyperdrive**.
 
